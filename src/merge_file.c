@@ -5,6 +5,7 @@
 #include "xdiff/xdiff.h"
 #include <string.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 SEXP R_merge_file(SEXP base, SEXP merge1, SEXP merge2, SEXP difffile, SEXP level, SEXP favor, SEXP style) {
 
@@ -32,6 +33,7 @@ SEXP R_merge_file(SEXP base, SEXP merge1, SEXP merge2, SEXP difffile, SEXP level
   f2.ptr  = (char*)m2file_str;
 
   memset(&xmp, 0, sizeof(xmp));
+  memset(&mb, 0, sizeof(mb));
 
   int level_value = INTEGER(level)[0];
   int favor_value = INTEGER(favor)[0];
@@ -46,10 +48,16 @@ SEXP R_merge_file(SEXP base, SEXP merge1, SEXP merge2, SEXP difffile, SEXP level
 
   int result = xdl_merge(&f0, &f1, &f2, &xmp, &mb);
 
-  // Rprintf("result: %d\n", result);
+  if (result < 0) {
+    fclose(outfile);
+    free(mb.ptr);
+    Rf_error("unable to merge");
+  }
+
   fprintf(outfile, "%.*s", (int) mb.size, mb.ptr);
 
   fclose(outfile);
+  free(mb.ptr);
 
   return Rf_ScalarInteger(result);
 }
