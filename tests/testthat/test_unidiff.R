@@ -195,3 +195,31 @@ test_that("ignore matches single lines", {
   got <- unidiff(old, new, create_head = FALSE, context_length = 0, ignore = "^#")
   expect_equal(got, "@@ -1 +1 @@\n-x\n+y")
 })
+
+test_that("encoding of the input does not matter", {
+  utf8   <- "a\nGr\u00fc\u00dfe\nb\n"
+  latin1 <- iconv(utf8, from = "UTF-8", to = "latin1")
+  expect_equal(unidiff(utf8, latin1), "")
+
+  f_utf8   <- tempfile()
+  f_latin1 <- tempfile()
+  writeBin(charToRaw(utf8), f_utf8)
+  writeBin(iconv(utf8, from = "UTF-8", to = "latin1", toRaw = TRUE)[[1]], f_latin1)
+  expect_equal(unidiff(f_utf8, f_latin1), "")
+
+  got <- unidiff("\u00c1\n", "\u00cd\n", create_head = FALSE)
+  expect_equal(got, "@@ -1 +1 @@\n-\u00c1\n+\u00cd")
+
+  expect_equal(merge3(utf8, latin1, utf8), "a\nGr\u00fc\u00dfe\nb")
+})
+
+test_that("NUL bytes are an error", {
+  f <- tempfile()
+  writeBin(as.raw(c(0x61, 0x00, 0x0a)), f)
+  expect_error(unidiff(f, "a"), "NUL bytes")
+})
+
+test_that("text starting with http is text", {
+  got <- unidiff("http is a protocol", "https is a protocol", create_head = FALSE)
+  expect_match(got, "+https is a protocol", fixed = TRUE)
+})

@@ -1,3 +1,50 @@
+read_input <- function(x) {
+  nms <- names(x)
+  if (is.na(x)) return(x)
+
+  is_url <- isTRUE(tryCatch(
+    (startsWith(x, "http://") || startsWith(x, "https://")) && !grepl("[[:space:]]", x, useBytes = TRUE),
+    error = function(e) FALSE
+  ))
+
+  # R 4.1 on Windows errors if the string cannot be converted to a file name
+  is_file <- !is_url && isTRUE(tryCatch(suppressWarnings(file.exists(x)), error = function(e) FALSE))
+
+  if (is_url || is_file) {
+    path <- x
+    if (is_url) {
+      path <- tempfile()
+      on.exit(unlink(path))
+      download.file(url = x, destfile = path, cacheOK = FALSE, mode = "wb", quiet = TRUE)
+    }
+    bytes <- readBin(path, what = "raw", n = file.size(path))
+    if (any(bytes == as.raw(0L))) {
+      stop("input contains NUL bytes (binary or UTF-16?): ", x)
+    }
+    txt <- gsub("\r\n", "\n", rawToChar(bytes), fixed = TRUE, useBytes = TRUE)
+    if (endsWith(txt, "\n")) {
+      txt <- rawToChar(head(charToRaw(txt), -1L))
+    }
+    native_utf8 <- TRUE
+  } else {
+    txt <- x
+    native_utf8 <- l10n_info()[["UTF-8"]]
+  }
+
+  enc <- Encoding(txt)
+  if (enc == "latin1" || (enc == "unknown" && !native_utf8)) {
+    txt <- enc2utf8(txt)
+  } else if (validUTF8(txt)) {
+    Encoding(txt) <- "UTF-8"
+  } else {
+    cp1252 <- iconv(txt, from = "CP1252", to = "UTF-8")
+    txt <- if (is.na(cp1252)) iconv(txt, from = "latin1", to = "UTF-8") else cp1252
+  }
+
+  names(txt) <- nms
+  txt
+}
+
 #' @useDynLib libxdiffR R_diff_file
 diff_file <- function(ofile, nfile, difffile, funccontext, cntxtlen, ignore_whitespace, algorithm, indent, ignore) {
   stopifnot(is.character(ofile))
@@ -44,38 +91,20 @@ unidiff <- function(old, new, create_head = TRUE, with_context = FALSE, context_
   old <- force(old)
   new <- force(new)
 
-  old_is_url <- FALSE
-  new_is_url <- FALSE
-
-  if (grepl("^http|^https", old)) {
-    tmp_old <- tempfile()
-    download.file(url = old, destfile = tmp_old, cacheOK = FALSE, mode = "w", quiet = TRUE)
-    nams_old <- names(old)
-    old <- paste0(readLines(tmp_old, warn = FALSE), collapse = "\n")
-    names(old) <- nams_old
-    old_is_url <- TRUE
-  }
-
-  if (grepl("^http|^https", new)) {
-    tmp_new <- tempfile()
-    download.file(url = new, destfile = tmp_new, cacheOK = FALSE, mode = "w", quiet = TRUE)
-    nams_new <- names(new)
-    new <- paste0(readLines(new, warn = FALSE), collapse = "\n")
-    names(new) <- nams_new
-    new_is_url <- TRUE
-  }
-
   old_name <- ifelse(is.null(names(old)), "old", names(old))
   new_name <- ifelse(is.null(names(new)), "new", names(new))
 
-  if (!old_is_url && file.exists(path.expand(old))) {
-    if (is.null(names(old)) && old_name == "old") old_name <- old
-    old <- paste0(readLines(path.expand(old), warn = FALSE), collapse = "\n")
+  old_in <- old
+  new_in <- new
+  old <- read_input(old)
+  new <- read_input(new)
+
+  if (is.null(names(old_in)) && !is.na(old) && isTRUE(tryCatch(suppressWarnings(file.exists(old_in)), error = function(e) FALSE))) {
+    old_name <- old_in
   }
 
-  if (!new_is_url && file.exists(path.expand(new))) {
-    if (is.null(names(new)) && new_name == "new") new_name <- new
-    new <- paste0(readLines(path.expand(new), warn = FALSE), collapse = "\n")
+  if (is.null(names(new_in)) && !is.na(new) && isTRUE(tryCatch(suppressWarnings(file.exists(new_in)), error = function(e) FALSE))) {
+    new_name <- new_in
   }
 
   if (is.na(old)) {
@@ -118,7 +147,7 @@ unidiff <- function(old, new, create_head = TRUE, with_context = FALSE, context_
   if (diff_file(old, new, tmp, with_context, as.integer(context_length), iws, algorithm, indent_heuristic, ignore))
     stop("unable to create diff")
 
-  body <- paste0(readLines(tmp), collapse = "\n")
+  body <- paste0(readLines(tmp, encoding = "UTF-8"), collapse = "\n")
 
   if (create_head && nchar(body)) {
     body <- paste0(head, body)

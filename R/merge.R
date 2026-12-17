@@ -51,48 +51,23 @@ merge3 <- function(base, merge1, merge2, level = "minimal", favor = NULL, style 
   merge1 <- force(merge1)
   merge2 <- force(merge2)
 
-  if (grepl("^http|^https", base)) {
-    tmp_base <- tempfile()
-    download.file(url = base, destfile = tmp_base, cacheOK = FALSE, mode = "w", quiet = TRUE)
-    nams_base <- names(base)
-    base <- paste0(readLines(tmp_base, warn = FALSE), collapse = "\n")
-    names(base) <- nams_base
+  base_name <- ifelse(is.null(names(base)), "base", names(base))
+  if (is.null(names(base)) && isTRUE(tryCatch(suppressWarnings(file.exists(base)), error = function(e) FALSE))) {
+    base_name <- base
   }
+  base <- read_input(base)
 
-  if (grepl("^http|^https", merge1)) {
-    tmp_merge1 <- tempfile()
-    download.file(url = merge1, destfile = tmp_merge1, cacheOK = FALSE, mode = "w", quiet = TRUE)
-    nams_merge1 <- names(merge1)
-    merge1 <- paste0(readLines(tmp_merge1, warn = FALSE), collapse = "\n")
-    names(merge1) <- nams_merge1
-  }
-
-  if (grepl("^http|^https", merge2)) {
-    tmp_merge2 <- tempfile()
-    download.file(url = merge2, destfile = tmp_merge2, cacheOK = FALSE, mode = "w", quiet = TRUE)
-    nams_merge2 <- names(merge2)
-    merge2 <- paste0(readLines(tmp_merge2, warn = FALSE), collapse = "\n")
-    names(merge2) <- nams_merge2
-  }
-
-  base_name   <- ifelse(is.null(names(base)),   "base",   names(base))
   merge1_name <- ifelse(is.null(names(merge1)), "merge1", names(merge1))
+  if (is.null(names(merge1)) && isTRUE(tryCatch(suppressWarnings(file.exists(merge1)), error = function(e) FALSE))) {
+    merge1_name <- merge1
+  }
+  merge1 <- read_input(merge1)
+
   merge2_name <- ifelse(is.null(names(merge2)), "merge2", names(merge2))
-
-  if (file.exists(base)) {
-    if (is.null(names(base)) && base_name == "base") base_name <- base
-    base <- paste0(readLines(base, warn = FALSE), collapse = "\n")
+  if (is.null(names(merge2)) && isTRUE(tryCatch(suppressWarnings(file.exists(merge2)), error = function(e) FALSE))) {
+    merge2_name <- merge2
   }
-
-  if (file.exists(merge1)) {
-    if (is.null(names(merge1)) && merge1_name == "merge1") merge1_name <- merge1
-    merge1 <- paste0(readLines(merge1, warn = FALSE), collapse = "\n")
-  }
-
-  if (file.exists(merge2)) {
-    if (is.null(names(merge2)) && merge2_name == "merge2") merge2_name <- merge2
-    merge2 <- paste0(readLines(merge2, warn = FALSE), collapse = "\n")
-  }
+  merge2 <- read_input(merge2)
 
   level <- switch(
     level,
@@ -124,7 +99,7 @@ merge3 <- function(base, merge1, merge2, level = "minimal", favor = NULL, style 
   tmp <- tempfile()
   merge_file(base, merge1, merge2, tmp, level, favor, style)
 
-  body <- paste0(readLines(tmp, warn = FALSE), collapse = "\n")
+  body <- paste0(readLines(tmp, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
 
   body
 }
