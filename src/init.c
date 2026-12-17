@@ -14,7 +14,7 @@ static const R_CallMethodDef CallEntries[] = {
 };
 
 // Define the registration function
-void R_init_yourpackage(DllInfo *dll)
+void R_init_libxdiffR(DllInfo *dll)
 {
   R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);
   R_useDynamicSymbols(dll, FALSE);
