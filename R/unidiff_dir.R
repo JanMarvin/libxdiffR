@@ -5,17 +5,18 @@
 #' @noRd
 generate_md5_df <- function(directory, pattern = NULL) {
   # Get a list of all files in the directory and its subdirectories
-  files <- dir(directory, recursive = TRUE, full.names = TRUE, pattern = pattern)
+  rel <- dir(directory, recursive = TRUE, pattern = pattern)
+  files <- file.path(directory, rel)
 
   # Create a data frame with file names and their MD5 hashes
   md5_df <- data.frame(
     file_path = files,
     file_name = basename(files),
-    md5_hash = sapply(files, digest::digest, algo = "md5", file = TRUE),
+    md5_hash = vapply(files, digest::digest, NA_character_, algo = "md5", file = TRUE, USE.NAMES = FALSE),
     stringsAsFactors = FALSE
   )
 
-  md5_df$origin <- gsub(directory, ".", md5_df$file_path)
+  md5_df$origin <- file.path(".", rel)
 
   md5_df
 }

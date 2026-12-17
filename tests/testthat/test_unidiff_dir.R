@@ -149,3 +149,14 @@ test_that("test dir", {
   unlink(dir2, recursive = TRUE)
 
 })
+
+test_that("directory names are not treated as regex", {
+  d <- file.path(tempfile(), "a (1")
+  dir.create(file.path(d, "old"), recursive = TRUE)
+  dir.create(file.path(d, "new"))
+  writeLines("1", file.path(d, "old", "f"))
+  writeLines("2", file.path(d, "new", "f"))
+
+  got <- unidiff_dir(file.path(d, "old"), file.path(d, "new"), create_head = FALSE)
+  expect_true(startsWith(got, "@@ -1 +1 @@\n-1\n"))
+})
