@@ -100,7 +100,7 @@ SEXP R_diff_file(SEXP ofile, SEXP nfile, SEXP difffile, SEXP funccontext, SEXP c
 #ifdef WITHOUT_REGEX_H
       Rf_error("Regex is not supported on this platform, but a non-empty pattern was provided.");
 #else
-      int ret = regcomp(&regex, pttrn, REG_EXTENDED);
+      int ret = regcomp(&regex, pttrn, REG_EXTENDED | REG_NEWLINE);
       if (ret) Rf_error("Failed to compile regex pattern.");
       xpp.ignore_regex = &regex_ptr;
       xpp.ignore_regex_nr = 1;

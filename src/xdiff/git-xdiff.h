@@ -82,18 +82,26 @@ static inline int xdl_regexec_buf(
 # define xdl_regex_t regex_t
 # define xdl_regmatch_t regmatch_t
 
-#ifndef REG_STARTEND
-# define REG_STARTEND 00004
-#endif
-
 static inline int xdl_regexec_buf(
 	const xdl_regex_t *preg, const char *buf, size_t size,
 	size_t nmatch, xdl_regmatch_t pmatch[], int eflags)
 {
-    pmatch[0].rm_so = 0;
-    pmatch[0].rm_eo = size;
+    char *line;
+    int ret;
 
-    return regexec(preg, buf, nmatch, pmatch, eflags | REG_STARTEND);
+    if (size > 0 && buf[size - 1] == '\n')
+        size--;
+
+    line = (char *) malloc(size + 1);
+    if (line == NULL)
+        return REG_ESPACE;
+
+    memcpy(line, buf, size);
+    line[size] = '\0';
+    ret = regexec(preg, line, nmatch, pmatch, eflags);
+    free(line);
+
+    return ret;
 }
 
 #endif /* XDL_NO_REGEX */

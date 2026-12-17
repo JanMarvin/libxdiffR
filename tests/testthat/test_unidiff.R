@@ -182,3 +182,16 @@ test_that("ignore regex works", {
   expect_equal(exp, got)
 
 })
+
+test_that("ignore matches single lines", {
+  skip_if(.Platform$OS.type == "windows" && getRversion() < "4.2.0")
+
+  old <- "# a 1\n1\n2\n3\n4\n5\nend\n"
+  new <- "# a 2\n1\n2\n3\n4\n5\nend\n"
+  expect_equal(unidiff(old, new, context_length = 0, ignore = "^# a [0-9]$"), "")
+
+  old <- "x\n1\n2\n3\n4\n5\n# c\n"
+  new <- "y\n1\n2\n3\n4\n5\n# c\n"
+  got <- unidiff(old, new, create_head = FALSE, context_length = 0, ignore = "^#")
+  expect_equal(got, "@@ -1 +1 @@\n-x\n+y")
+})
