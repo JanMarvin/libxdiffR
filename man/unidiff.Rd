@@ -29,7 +29,7 @@ unidiff(
 
 \item{ignore_whitespace}{A character vector indicating how whitespace differences should be treated. Options include \code{"all"}, \code{"change"}, \code{"at_eol"}, \code{"cr_at_eol"}, and \code{"blank_lines"}, allowing for fine-grained control over which whitespace differences to ignore.}
 
-\item{algorithm}{A string specifying the diff algorithm to use. Options are \code{"minimal"}, \code{"patience"}, and \code{"histogram"}, with \code{"minimal"} being the default. Each algorithm has different characteristics suited to various types of text comparisons.}
+\item{algorithm}{A string specifying the diff algorithm to use. Options are \code{"minimal"}, \code{"myers"}, \code{"patience"}, and \code{"histogram"}, with \code{"minimal"} being the default. \code{"myers"} is an alias for \code{"minimal"}. Each algorithm has different characteristics suited to various types of text comparisons.}
 
 \item{indent_heuristic}{A logical flag (default \code{FALSE}) that, when enabled, applies an additional heuristic to better handle indented lines, improving the accuracy of the diff in some cases.}
 

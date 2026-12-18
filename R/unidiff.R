@@ -74,7 +74,7 @@ diff_file <- function(ofile, nfile, difffile, funccontext, cntxtlen, ignore_whit
 #' @param with_context A logical flag (default `FALSE`) specifying whether to include the full context in the diff output. Including context helps to provide a more complete view of the changes.
 #' @param context_length An integer value (default `3`) that determines the number of lines of context to include around each change. This is only relevant if with_context is `TRUE`.
 #' @param ignore_whitespace A character vector indicating how whitespace differences should be treated. Options include `"all"`, `"change"`, `"at_eol"`, `"cr_at_eol"`, and `"blank_lines"`, allowing for fine-grained control over which whitespace differences to ignore.
-#' @param algorithm  A string specifying the diff algorithm to use. Options are `"minimal"`, `"patience"`, and `"histogram"`, with `"minimal"` being the default. Each algorithm has different characteristics suited to various types of text comparisons.
+#' @param algorithm  A string specifying the diff algorithm to use. Options are `"minimal"`, `"myers"`, `"patience"`, and `"histogram"`, with `"minimal"` being the default. `"myers"` is an alias for `"minimal"`. Each algorithm has different characteristics suited to various types of text comparisons.
 #' @param indent_heuristic A logical flag (default `FALSE`) that, when enabled, applies an additional heuristic to better handle indented lines, improving the accuracy of the diff in some cases.
 #' @param ignore A single string specifying the regex pattern to use for ignoring lines in the diff process. If this is a non-empty string, it should be a valid regex pattern. Lines in the texts that match this pattern will be ignored in the diff.
 #'
@@ -134,15 +134,24 @@ unidiff <- function(old, new, create_head = TRUE, with_context = FALSE, context_
   iws <- vector("integer", length = 5)
 
   ignore_whitespace <- tolower(ignore_whitespace)
+  if (!all(ignore_whitespace %in% c("all", "change", "at_eol", "cr_at_eol", "blank_lines"))) {
+    stop("ignore_whitespace must be one or more of 'all', 'change', 'at_eol', 'cr_at_eol' and 'blank_lines'")
+  }
   if ("all" %in% ignore_whitespace)         iws[1] <- 1L
   if ("change" %in% ignore_whitespace)      iws[2] <- 1L
   if ("at_eol" %in% ignore_whitespace)      iws[3] <- 1L
   if ("cr_at_eol" %in% ignore_whitespace)   iws[4] <- 1L
   if ("blank_lines" %in% ignore_whitespace) iws[5] <- 1L
 
+  algorithm <- tolower(algorithm)
+  if (length(algorithm) != 1L || !algorithm %in% c("minimal", "myers", "patience", "histogram")) {
+    stop("algorithm must be one of 'minimal', 'myers', 'patience' and 'histogram'")
+  }
+
   algorithm <- switch(
-    tolower(algorithm),
+    algorithm,
     "minimal"   = 0L, # the default
+    "myers"     = 0L, # same as minimal
     "patience"  = 1L,
     "histogram" = 2L
   )

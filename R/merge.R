@@ -73,6 +73,10 @@ merge3 <- function(base, merge1, merge2, level = "minimal", favor = NULL, style 
     stop("binary files cannot be merged")
   }
 
+  if (!is.character(level) || length(level) != 1L || !level %in% c("minimal", "eager", "zealous", "zealous_alnum")) {
+    stop("level must be one of 'minimal', 'eager', 'zealous' and 'zealous_alnum'")
+  }
+
   level <- switch(
     level,
     "minimal"        = 0L, # XDL_MERGE_MINIMAL
@@ -83,6 +87,10 @@ merge3 <- function(base, merge1, merge2, level = "minimal", favor = NULL, style 
 
   if (is.null(favor)) favor <- "null"
 
+  if (!is.character(favor) || length(favor) != 1L || !favor %in% c("null", "ours", "theirs", "union")) {
+    stop("favor must be NULL or one of 'ours', 'theirs' and 'union'")
+  }
+
   favor <- switch(
     favor,
     "null"   = 0L,
@@ -92,6 +100,10 @@ merge3 <- function(base, merge1, merge2, level = "minimal", favor = NULL, style 
   )
 
   if (is.null(style)) style <- "null"
+
+  if (!is.character(style) || length(style) != 1L || !style %in% c("null", "diff3", "zdiff3")) {
+    stop("style must be NULL or one of 'diff3' and 'zdiff3'")
+  }
 
   style <- switch(
     style,
