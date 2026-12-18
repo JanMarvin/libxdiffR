@@ -150,6 +150,7 @@ unidiff <- function(old, new, create_head = TRUE, with_context = FALSE, context_
   if (is.null(ignore)) {
     ignore <- ""
   }
+  ignore <- enc2utf8(ignore)
 
   tmp <- tempfile()
   if (diff_file(old, new, tmp, with_context, as.integer(context_length), iws, algorithm, indent_heuristic, ignore))

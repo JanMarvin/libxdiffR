@@ -230,3 +230,11 @@ test_that("text starting with http is text", {
   got <- unidiff("http is a protocol", "https is a protocol", create_head = FALSE)
   expect_match(got, "+https is a protocol", fixed = TRUE)
 })
+
+test_that("ignore pattern is converted to utf-8", {
+  skip_if(.Platform$OS.type == "windows" && getRversion() < "4.2.0")
+
+  pattern <- iconv("^Gr\u00fcn", from = "UTF-8", to = "latin1")
+  got <- unidiff("Gr\u00fcn 1\n", "Gr\u00fcn 2\n", ignore = pattern)
+  expect_equal(got, "")
+})
