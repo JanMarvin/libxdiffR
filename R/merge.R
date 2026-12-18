@@ -103,7 +103,10 @@ merge3 <- function(base, merge1, merge2, level = "minimal", favor = NULL, style 
   tmp <- tempfile()
   merge_file(base, merge1, merge2, tmp, level, favor, style)
 
-  body <- paste0(readLines(tmp, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  bytes <- readBin(tmp, what = "raw", n = file.size(tmp))
+  if (length(bytes) && bytes[length(bytes)] == as.raw(10L)) bytes <- bytes[-length(bytes)]
+  body <- rawToChar(bytes)
+  Encoding(body) <- "UTF-8"
 
   body
 }

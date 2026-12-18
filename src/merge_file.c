@@ -16,7 +16,7 @@ SEXP R_merge_file(SEXP base, SEXP merge1, SEXP merge2, SEXP difffile, SEXP level
   const char *difffile_str = CHAR(STRING_ELT(difffile, 0));
 
   xmparam_t xmp;
-  FILE* outfile = fopen(difffile_str, "w");
+  FILE* outfile = fopen(difffile_str, "wb");
 
   if(outfile == NULL) {
     Rf_error("Could not open file %s for writing", difffile_str);

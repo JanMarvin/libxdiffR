@@ -36,7 +36,7 @@ SEXP R_diff_file(SEXP ofile, SEXP nfile, SEXP difffile, SEXP funccontext, SEXP c
   xdemitcb_t ecb;
   xpparam_t xpp;
   xdemitconf_t xecfg;
-  FILE* outfile = fopen(difffile_str, "w");
+  FILE* outfile = fopen(difffile_str, "wb");
 
   if(outfile == NULL) {
     Rf_error("Could not open file %s for writing", difffile_str);

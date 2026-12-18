@@ -156,7 +156,10 @@ unidiff <- function(old, new, create_head = TRUE, with_context = FALSE, context_
   if (diff_file(old, new, tmp, with_context, as.integer(context_length), iws, algorithm, indent_heuristic, ignore))
     stop("unable to create diff")
 
-  body <- paste0(readLines(tmp, encoding = "UTF-8"), collapse = "\n")
+  bytes <- readBin(tmp, what = "raw", n = file.size(tmp))
+  if (length(bytes) && bytes[length(bytes)] == as.raw(10L)) bytes <- bytes[-length(bytes)]
+  body <- rawToChar(bytes)
+  Encoding(body) <- "UTF-8"
 
   if (create_head && nchar(body)) {
     body <- paste0(head, body)

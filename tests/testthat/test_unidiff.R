@@ -238,3 +238,9 @@ test_that("ignore pattern is converted to utf-8", {
   got <- unidiff("Gr\u00fcn 1\n", "Gr\u00fcn 2\n", ignore = pattern)
   expect_equal(got, "")
 })
+
+test_that("a carriage return does not split lines", {
+  got <- unidiff("a\rb\n", "a\rc\n", create_head = FALSE)
+  expect_equal(got, "@@ -1 +1 @@\n-a\rb\n+a\rc")
+  expect_equal(merge3("a\rb\n", "a\rb\n", "a\rc\n"), "a\rc")
+})
