@@ -22,7 +22,7 @@ jobs:
         config:
           - {os: macos-latest,   r: 'release'}
           - {os: windows-latest, r: 'release'}
-          - {os: windows-latest, r: '4.1'}
+          - {os: windows-latest, r: '4.1', cran: 'https://oldcran.github.io/4.1'}
           - {os: ubuntu-latest,  r: 'devel', http-user-agent: 'release'}
           - {os: ubuntu-latest,  r: 'release', openxlsx2_testthat_fullrun: true}
           - {os: ubuntu-latest,  r: 'oldrel-1'}
@@ -41,7 +41,7 @@ jobs:
         with:
           r-version: ${{ matrix.config.r }}
           http-user-agent: ${{ matrix.config.http-user-agent }}
-          use-public-rspm: true
+          cran: ${{ matrix.config.cran }}
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
