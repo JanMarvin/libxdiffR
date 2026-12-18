@@ -45,6 +45,7 @@ A character string containing the unified diff.
 The \code{unidiff()} function compares two inputs—whether they are files, URLs, or raw text—and generates a unified diff that highlights the differences between them. It supports advanced features like customizable context, whitespace handling, and different diff algorithms to suit various needs. The function can also handle inputs from URLs, making it flexible for remote file comparisons.
 The output is a unified diff string, which can be directly used in version control systems or for manual inspection of changes.
 For identical files, no diff is returned, and an empty character string is provided.
+Files containing NUL bytes are treated as binary and only reported as differing.
 If regex support is not available on the current platform and a non-empty pattern is provided, an error will be raised.
 }
 \examples{

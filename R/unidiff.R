@@ -19,7 +19,7 @@ read_input <- function(x) {
     }
     bytes <- readBin(path, what = "raw", n = file.size(path))
     if (any(bytes == as.raw(0L))) {
-      stop("input contains NUL bytes (binary or UTF-16?): ", x)
+      return(bytes)
     }
     txt <- gsub("\r\n", "\n", rawToChar(bytes), fixed = TRUE, useBytes = TRUE)
     if (endsWith(txt, "\n")) {
@@ -66,6 +66,7 @@ diff_file <- function(ofile, nfile, difffile, funccontext, cntxtlen, ignore_whit
 #' The `unidiff()` function compares two inputs—whether they are files, URLs, or raw text—and generates a unified diff that highlights the differences between them. It supports advanced features like customizable context, whitespace handling, and different diff algorithms to suit various needs. The function can also handle inputs from URLs, making it flexible for remote file comparisons.
 #' The output is a unified diff string, which can be directly used in version control systems or for manual inspection of changes.
 #' For identical files, no diff is returned, and an empty character string is provided.
+#' Files containing NUL bytes are treated as binary and only reported as differing.
 #' If regex support is not available on the current platform and a non-empty pattern is provided, an error will be raised.
 #' @param old The original file or text input. This can be a file path, a URL, or a string of text.
 #' @param new The modified file or text input to compare against the original. This can also be a file path, a URL, or a string of text.
@@ -99,12 +100,19 @@ unidiff <- function(old, new, create_head = TRUE, with_context = FALSE, context_
   old <- read_input(old)
   new <- read_input(new)
 
-  if (is.null(names(old_in)) && !is.na(old) && isTRUE(tryCatch(suppressWarnings(file.exists(old_in)), error = function(e) FALSE))) {
+  if (is.null(names(old_in)) && !is.na(old_in) && isTRUE(tryCatch(suppressWarnings(file.exists(old_in)), error = function(e) FALSE))) {
     old_name <- old_in
   }
 
-  if (is.null(names(new_in)) && !is.na(new) && isTRUE(tryCatch(suppressWarnings(file.exists(new_in)), error = function(e) FALSE))) {
+  if (is.null(names(new_in)) && !is.na(new_in) && isTRUE(tryCatch(suppressWarnings(file.exists(new_in)), error = function(e) FALSE))) {
     new_name <- new_in
+  }
+
+  if (is.raw(old) || is.raw(new)) {
+    if (identical(old, new)) return("")
+    if (is.na(old_in)) old_name <- "/dev/null"
+    if (is.na(new_in)) new_name <- "/dev/null"
+    return(sprintf("Binary files %s and %s differ", old_name, new_name))
   }
 
   if (is.na(old)) {

@@ -69,6 +69,10 @@ merge3 <- function(base, merge1, merge2, level = "minimal", favor = NULL, style 
   }
   merge2 <- read_input(merge2)
 
+  if (is.raw(base) || is.raw(merge1) || is.raw(merge2)) {
+    stop("binary files cannot be merged")
+  }
+
   level <- switch(
     level,
     "minimal"        = 0L, # XDL_MERGE_MINIMAL

@@ -213,10 +213,17 @@ test_that("encoding of the input does not matter", {
   expect_equal(merge3(utf8, latin1, utf8), "a\nGr\u00fc\u00dfe\nb")
 })
 
-test_that("NUL bytes are an error", {
-  f <- tempfile()
-  writeBin(as.raw(c(0x61, 0x00, 0x0a)), f)
-  expect_error(unidiff(f, "a"), "NUL bytes")
+test_that("binary files are reported", {
+  f1 <- tempfile(fileext = ".png")
+  f2 <- tempfile(fileext = ".png")
+  writeBin(as.raw(c(0x89, 0x00, 0x01)), f1)
+  writeBin(as.raw(c(0x89, 0x00, 0x02)), f2)
+
+  expect_equal(unidiff(f1, f1), "")
+  expect_equal(unidiff(c(a = f1), c(b = f2)), "Binary files a and b differ")
+  expect_equal(unidiff(c(a = f1), "text"), "Binary files a and new differ")
+  expect_equal(unidiff(NA_character_, c(b = f2)), "Binary files /dev/null and b differ")
+  expect_error(merge3(f1, f2, f1), "binary files cannot be merged")
 })
 
 test_that("text starting with http is text", {
