@@ -163,37 +163,32 @@ test_that("whitespace changes are handled", {
 })
 
 test_that("ignore regex works", {
+  old <- "Line 1\nIgnore This Line\nLine 3\n"
+  new <- "Line 1\nIgnore this line\nLine 3\n"
 
-  skip_on_os("windows")
-
-  exp <- ""
-  got <- unidiff(
-    old = "Line 1\nIgnore This Line\nLine 3\n",
-    new = "Line 1\nIgnore this line\nLine 3\n",
-    ignore = "^[Ii]gnore.*$"
-  )
-  expect_equal(exp, got)
+  if (has_regex) {
+    expect_equal(unidiff(old, new, ignore = "^[Ii]gnore.*$"), "")
+  } else {
+    expect_error(unidiff(old, new, ignore = "^[Ii]gnore.*$"), "not supported")
+  }
 
   exp <- "===================================================================\n--- old\n+++ new\n@@ -1,3 +1,3 @@\n Line 1\n-Ignore This Line\n+Ignore this line\n Line 3"
-  got <- unidiff(
-    old = "Line 1\nIgnore This Line\nLine 3\n",
-    new = "Line 1\nIgnore this line\nLine 3\n"
-  )
-  expect_equal(exp, got)
-
+  expect_equal(unidiff(old, new), exp)
 })
 
 test_that("ignore matches single lines", {
-  skip_if(.Platform$OS.type == "windows" && getRversion() < "4.2.0")
-
   old <- "# a 1\n1\n2\n3\n4\n5\nend\n"
   new <- "# a 2\n1\n2\n3\n4\n5\nend\n"
-  expect_equal(unidiff(old, new, context_length = 0, ignore = "^# a [0-9]$"), "")
+  old2 <- "x\n1\n2\n3\n4\n5\n# c\n"
+  new2 <- "y\n1\n2\n3\n4\n5\n# c\n"
 
-  old <- "x\n1\n2\n3\n4\n5\n# c\n"
-  new <- "y\n1\n2\n3\n4\n5\n# c\n"
-  got <- unidiff(old, new, create_head = FALSE, context_length = 0, ignore = "^#")
-  expect_equal(got, "@@ -1 +1 @@\n-x\n+y")
+  if (has_regex) {
+    expect_equal(unidiff(old, new, context_length = 0, ignore = "^# a [0-9]$"), "")
+    got <- unidiff(old2, new2, create_head = FALSE, context_length = 0, ignore = "^#")
+    expect_equal(got, "@@ -1 +1 @@\n-x\n+y")
+  } else {
+    expect_error(unidiff(old, new, context_length = 0, ignore = "^# a [0-9]$"), "not supported")
+  }
 })
 
 test_that("encoding of the input does not matter", {
@@ -232,11 +227,13 @@ test_that("text starting with http is text", {
 })
 
 test_that("ignore pattern is converted to utf-8", {
-  skip_if(.Platform$OS.type == "windows" && getRversion() < "4.2.0")
-
   pattern <- iconv("^Gr\u00fcn", from = "UTF-8", to = "latin1")
-  got <- unidiff("Gr\u00fcn 1\n", "Gr\u00fcn 2\n", ignore = pattern)
-  expect_equal(got, "")
+  if (has_regex) {
+    got <- unidiff("Gr\u00fcn 1\n", "Gr\u00fcn 2\n", ignore = pattern)
+    expect_equal(got, "")
+  } else {
+    expect_error(unidiff("Gr\u00fcn 1\n", "Gr\u00fcn 2\n", ignore = pattern), "not supported")
+  }
 })
 
 test_that("a carriage return does not split lines", {
