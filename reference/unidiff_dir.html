@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">libxdiffR</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.1.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.1.3</span>
       </span>
     </div>
 
@@ -77,7 +77,7 @@
 
 
 <dt id="arg-pattern">pattern<a class="anchor" aria-label="anchor" href="#arg-pattern"></a></dt>
-<dd><p>An optional regular expression. Only file names matching the pattern will be included in the comparison. Default is <code>NULL</code>, meaning all files are compared.</p></dd>
+<dd><p>An optional regular expression. Only files whose path relative to <code>old</code> and <code>new</code> (e.g. <code>"R/a.R"</code>) matches the pattern are included in the comparison. Default is <code>NULL</code>, meaning all files are compared. Note that this is a regular expression, not a glob: use <code>"\\.R$"</code> for files ending in <code>.R</code>, not <code>"*.R"</code>, and <code>"^R/.*\\.R$"</code> for such files in the <code>R/</code> folder only.</p></dd>
 
 
 <dt id="arg-create-head">create_head<a class="anchor" aria-label="anchor" href="#arg-create-head"></a></dt>
@@ -97,7 +97,7 @@
 
 
 <dt id="arg-algorithm">algorithm<a class="anchor" aria-label="anchor" href="#arg-algorithm"></a></dt>
-<dd><p>A string specifying the diff algorithm to use. Options are <code>"minimal"</code>, <code>"patience"</code>, and <code>"histogram"</code>, with <code>"minimal"</code> being the default. Each algorithm has different characteristics suited to various types of text comparisons.</p></dd>
+<dd><p>A string specifying the diff algorithm to use. Options are <code>"minimal"</code>, <code>"myers"</code>, <code>"patience"</code>, and <code>"histogram"</code>, with <code>"minimal"</code> being the default. <code>"myers"</code> is an alias for <code>"minimal"</code>. Each algorithm has different characteristics suited to various types of text comparisons.</p></dd>
 
 
 <dt id="arg-indent-heuristic">indent_heuristic<a class="anchor" aria-label="anchor" href="#arg-indent-heuristic"></a></dt>
@@ -113,6 +113,37 @@
     <p>A character string containing the unified diffs for all differing files between the two directories.</p>
     </div>
 
+    <div id="ref-examples">
+    <h2>Examples</h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"old"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">new</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"new"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="kw">for</span> <span class="op">(</span><span class="va">dir</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">old</span>, <span class="va">new</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">dir</span>, <span class="st">"R"</span><span class="op">)</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"a &lt;- 1"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">old</span>, <span class="st">"R"</span>, <span class="st">"a.R"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"a &lt;- 2"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">new</span>, <span class="st">"R"</span>, <span class="st">"a.R"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"old text"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">old</span>, <span class="st">"R"</span>, <span class="st">"notes.txt"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"new text"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">new</span>, <span class="st">"R"</span>, <span class="st">"notes.txt"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># only files ending in .R in the R/ folder, compared from the top folder</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu">unidiff_dir</span><span class="op">(</span><span class="va">old</span>, <span class="va">new</span>, pattern <span class="op">=</span> <span class="st">"^R/.*\\.R$"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ===================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> --- /tmp/RtmpWwnVo6/old/R/a.R</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> +++ /tmp/RtmpWwnVo6/new/R/a.R</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> @@ -1 +1 @@</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -a &lt;- 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> +a &lt;- 2</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># the same, by comparing the R/ folders directly</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu">unidiff_dir</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">old</span>, <span class="st">"R"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">new</span>, <span class="st">"R"</span><span class="op">)</span>, pattern <span class="op">=</span> <span class="st">"\\.R$"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ===================================================================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> --- /tmp/RtmpWwnVo6/old/R/a.R</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> +++ /tmp/RtmpWwnVo6/new/R/a.R</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> @@ -1 +1 @@</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -a &lt;- 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> +a &lt;- 2</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">old</span>, <span class="va">new</span><span class="op">)</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+</code></pre></div>
+    </div>
   </div>
   <div class="col-md-3 hidden-xs hidden-sm" id="pkgdown-sidebar">
     <nav id="toc" data-toggle="toc" class="sticky-top"><h2 data-toc-skip>Contents</h2>
