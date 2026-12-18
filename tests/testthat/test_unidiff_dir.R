@@ -107,10 +107,9 @@ test_that("unidiff_dir() works", {
       "@@ -1,2 +0,0 @@", "-This is a unique content for file3.txt in subdir2.",
       "-Lorem ipsum dolor sit amet, ac orci suscipit, a, fermentum vehicula. Ac mus vulputate mattis sit sed bibendum, litora eu risus quam. Elit in scelerisque erat lorem fermentum diam. Platea cras venenatis finibus ac vehicula viverra dictumst in vulputate magna. Massa convallis sed sed hac ornare tincidunt mattis. Dictumst vel malesuada mi netus curae lacus a duis. Lectus massa mi justo blandit lacus montes sagittis. Mauris magna magna sed ante justo sit, imperdiet, sed scelerisque. Enim scelerisque sed in magna malesuada mauris proin. Duis potenti leo leo eget sapien. A torquent risus in rhoncus ipsum lectus accumsan nulla in.",
       "\\ No newline at end of file", "===================================================================",
-      "--- tests/testthat/dir1/subdir2/file4.txt", "+++ /dev/null",
-      "@@ -1,2 +0,0 @@", "-This is a unique content for file4.txt in subdir2.",
-      "-Lorem ipsum dolor sit amet, at ultrices. Tortor elementum luctus id. Mauris pharetra, hac ipsum. Aliquam sed, tortor blandit laoreet magnis sem, ut quis fringilla integer. Sagittis cum, ullamcorper sem sit iaculis. Ut lorem habitant sagittis nam ac blandit dictumst nisi nunc. In ut fringilla nibh cum suspendisse arcu, cum ac cursus ante lectus tincidunt. Ut mollis vel ultrices mi, vel hac. Est sed netus semper interdum vestibulum mattis, magnis integer? Eu penatibus suspendisse.",
-      "\\ No newline at end of file", "===================================================================",
+      "rename from tests/testthat/dir1/subdir2/file4.txt",
+      "rename to tests/testthat/dir2/subdir2/renamed_file4.txt",
+      "===================================================================",
       "--- /dev/null", "+++ tests/testthat/dir2/subdir2/new_file2.txt",
       "@@ -0,0 +1 @@", "+This is a new file.", "\\ No newline at end of file"
     )
@@ -186,4 +185,39 @@ test_that("empty files are reported and empty diffs are dropped", {
   file.create(file.path(old, "deleted"))
   exp <- paste(head, paste("---", file.path(old, "deleted")), "+++ /dev/null", sep = "\n")
   expect_equal(unidiff_dir(old, new), exp)
+})
+
+test_that("renames are detected", {
+  old <- tempfile()
+  new <- tempfile()
+  dir.create(old)
+  dir.create(file.path(new, "sub"), recursive = TRUE)
+
+  writeLines("same", file.path(old, "a.txt"))
+  writeLines("same", file.path(old, "z.txt"))
+  writeLines("same", file.path(new, "z.txt"))
+  writeLines("same", file.path(new, "b.txt"))
+  writeBin(as.raw(c(0x89, 0x00, 0x01)), file.path(old, "img.png"))
+  writeBin(as.raw(c(0x89, 0x00, 0x01)), file.path(new, "sub", "img.png"))
+
+  got <- unidiff_dir(old, new, create_head = FALSE)
+  exp <- paste(
+    paste("rename from", file.path(old, "a.txt")), paste("rename to", file.path(new, "b.txt")),
+    paste("rename from", file.path(old, "img.png")), paste("rename to", file.path(new, "sub", "img.png")),
+    sep = "\n"
+  )
+  expect_equal(got, exp)
+})
+
+test_that("empty files are not paired as renames", {
+  old <- tempfile()
+  new <- tempfile()
+  dir.create(old)
+  dir.create(new)
+  file.create(file.path(old, "x"), file.path(new, "y"))
+
+  got <- unidiff_dir(old, new)
+  expect_false(grepl("rename", got, fixed = TRUE))
+  expect_true(grepl(file.path(old, "x"), got, fixed = TRUE))
+  expect_true(grepl(file.path(new, "y"), got, fixed = TRUE))
 })

@@ -49,20 +49,23 @@ compare_directories <- function(old, new, pattern = NULL) {
     )
   )
 
-  # Detect renamed files
-  # Select rows where file paths are missing in one of the directories
-  possible_renames <- all_files[c(is.na(all_files$file_name_dir1) | is.na(all_files$file_name_dir2)), ]
+  deleted <- which(all_files$status == "Deleted" & all_files$md5_hash_dir1 != "d41d8cd98f00b204e9800998ecf8427e")
+  added   <- which(all_files$status == "Newly Created")
 
-  # Merge to detect possible renames based on MD5 hash
-  possible_renames1 <- possible_renames[!is.na(possible_renames$md5_hash_dir1), c("md5_hash_dir1", "file_name_dir1", "file_path_dir1")]
-  possible_renames2 <- possible_renames[!is.na(possible_renames$md5_hash_dir2), c("md5_hash_dir2", "file_name_dir2", "file_path_dir2")]
+  # pair identical, non-empty files one to one, files keeping their name first
+  for (same_name in c(TRUE, FALSE)) {
+    for (i in deleted[all_files$status[deleted] == "Deleted"]) {
+      match_i <- all_files$md5_hash_dir2[added] == all_files$md5_hash_dir1[i]
+      if (same_name) match_i <- match_i & all_files$file_name_dir2[added] == all_files$file_name_dir1[i]
+      j <- added[which(match_i)[1]]
+      if (is.na(j)) next
 
-  rename_matches <- merge(possible_renames1, possible_renames2, by.x = "md5_hash_dir1", by.y = "md5_hash_dir2", all.x = FALSE, all.y = FALSE)
-  if (NROW(rename_matches)) rename_matches$status <- "Renamed"
-
-  # Update the main comparison dataframe with rename information
-  sel <- match(rename_matches$md5_hash_dir1, all_files$md5_hash_dir2)
-  all_files[sel, names(rename_matches)] <- rename_matches
+      all_files$file_path_dir2[i] <- all_files$file_path_dir2[j]
+      all_files$status[i] <- "Renamed"
+      all_files$status[j] <- "Unchanged"
+      added <- added[added != j]
+    }
+  }
 
   # Filter out unchanged files and select relevant columns
   final_comparison <- all_files[all_files$status != "Unchanged", c("file_path_dir1", "file_path_dir2", "status")]
@@ -93,6 +96,14 @@ unidiff_dir <- function(old, new, pattern = NULL, create_head = TRUE, with_conte
   diffs <- vapply(seq_len(nrow(comparison_result)), function(x) {
     old_file <- comparison_result[x, "file_path_dir1"]
     new_file <- comparison_result[x, "file_path_dir2"]
+    if (comparison_result[x, "status"] == "Renamed") {
+      res <- sprintf("rename from %s\nrename to %s", old_file, new_file)
+      if (create_head) {
+        res <- paste0("===================================================================\n", res)
+      }
+      return(res)
+    }
+
     res <- unidiff(
       old = old_file,
       new = new_file,
