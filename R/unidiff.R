@@ -1,4 +1,4 @@
-read_input <- function(x) {
+read_input <- function(x, strip_newline = FALSE) {
   nms <- names(x)
   if (is.na(x)) return(x)
 
@@ -22,7 +22,7 @@ read_input <- function(x) {
       return(bytes)
     }
     txt <- gsub("\r\n", "\n", rawToChar(bytes), fixed = TRUE, useBytes = TRUE)
-    if (endsWith(txt, "\n")) {
+    if (strip_newline && endsWith(txt, "\n")) {
       txt <- rawToChar(head(charToRaw(txt), -1L))
     }
     native_utf8 <- TRUE

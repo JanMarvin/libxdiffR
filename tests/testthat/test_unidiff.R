@@ -44,13 +44,13 @@ This paragraph contains important new additions to this document."
 
   got <- unidiff(temp1, temp2, create_head = FALSE)
 
-  exp <- "@@ -1,3 +1,4 @@\n+This is an important notice! It should therefore be located at the beginning of this document!\n This part of the document has stayed the same from version to version.  It shouldn't be shown if it doesn't change.  Otherwise, that would not be helping to compress the size of the changes.\n-This paragraph contains text that is outdated. It will be deleted in the near future.\n-It is important to spell check this dokument. On the other hand, a misspelled word isn't the end of the world. Nothing in the rest of this paragraph needs to be changed. Things can be added after it.\n\\ No newline at end of file\n+It is important to spell check this document. On the other hand, a misspelled word isn't the end of the world. Nothing in the rest of this paragraph needs to be changed. Things can be added after it.\n+This paragraph contains important new additions to this document.\n\\ No newline at end of file"
+  exp <- "@@ -1,3 +1,4 @@\n+This is an important notice! It should therefore be located at the beginning of this document!\n This part of the document has stayed the same from version to version.  It shouldn't be shown if it doesn't change.  Otherwise, that would not be helping to compress the size of the changes.\n-This paragraph contains text that is outdated. It will be deleted in the near future.\n-It is important to spell check this dokument. On the other hand, a misspelled word isn't the end of the world. Nothing in the rest of this paragraph needs to be changed. Things can be added after it.\n+It is important to spell check this document. On the other hand, a misspelled word isn't the end of the world. Nothing in the rest of this paragraph needs to be changed. Things can be added after it.\n+This paragraph contains important new additions to this document."
   expect_equal(got, exp)
 
 
   got <- unidiff(temp1, temp2, create_head = TRUE)
 
-  exp <- exp <- "===================================================================\n--- test_file1.txt\n+++ test_file2.txt\n@@ -1,3 +1,4 @@\n+This is an important notice! It should therefore be located at the beginning of this document!\n This part of the document has stayed the same from version to version.  It shouldn't be shown if it doesn't change.  Otherwise, that would not be helping to compress the size of the changes.\n-This paragraph contains text that is outdated. It will be deleted in the near future.\n-It is important to spell check this dokument. On the other hand, a misspelled word isn't the end of the world. Nothing in the rest of this paragraph needs to be changed. Things can be added after it.\n\\ No newline at end of file\n+It is important to spell check this document. On the other hand, a misspelled word isn't the end of the world. Nothing in the rest of this paragraph needs to be changed. Things can be added after it.\n+This paragraph contains important new additions to this document.\n\\ No newline at end of file"
+  exp <- exp <- "===================================================================\n--- test_file1.txt\n+++ test_file2.txt\n@@ -1,3 +1,4 @@\n+This is an important notice! It should therefore be located at the beginning of this document!\n This part of the document has stayed the same from version to version.  It shouldn't be shown if it doesn't change.  Otherwise, that would not be helping to compress the size of the changes.\n-This paragraph contains text that is outdated. It will be deleted in the near future.\n-It is important to spell check this dokument. On the other hand, a misspelled word isn't the end of the world. Nothing in the rest of this paragraph needs to be changed. Things can be added after it.\n+It is important to spell check this document. On the other hand, a misspelled word isn't the end of the world. Nothing in the rest of this paragraph needs to be changed. Things can be added after it.\n+This paragraph contains important new additions to this document."
   expect_equal(got, exp)
 
   unlink(temp1)
@@ -79,7 +79,7 @@ This paragraph contains important new additions to this document."
   writeLines(old, temp1)
   writeLines(new, temp2)
 
-  exp <- "===================================================================\n--- old\n+++ new\n@@ -1,3 +1,4 @@\n+This is an important notice! It should therefore be located at the beginning of this document!\n This part of the document has stayed the same from version to version.  It shouldn't be shown if it doesn't change.  Otherwise, that would not be helping to compress the size of the changes.\n-This paragraph contains text that is outdated. It will be deleted in the near future.\n-It is important to spell check this dokument. On the other hand, a misspelled word isn't the end of the world. Nothing in the rest of this paragraph needs to be changed. Things can be added after it.\n\\ No newline at end of file\n+It is important to spell check this document. On the other hand, a misspelled word isn't the end of the world. Nothing in the rest of this paragraph needs to be changed. Things can be added after it.\n+This paragraph contains important new additions to this document.\n\\ No newline at end of file"
+  exp <- "===================================================================\n--- old\n+++ new\n@@ -1,3 +1,4 @@\n+This is an important notice! It should therefore be located at the beginning of this document!\n This part of the document has stayed the same from version to version.  It shouldn't be shown if it doesn't change.  Otherwise, that would not be helping to compress the size of the changes.\n-This paragraph contains text that is outdated. It will be deleted in the near future.\n-It is important to spell check this dokument. On the other hand, a misspelled word isn't the end of the world. Nothing in the rest of this paragraph needs to be changed. Things can be added after it.\n+It is important to spell check this document. On the other hand, a misspelled word isn't the end of the world. Nothing in the rest of this paragraph needs to be changed. Things can be added after it.\n+This paragraph contains important new additions to this document."
   got <- unidiff(c(old = temp1), c(new = temp2), create_head = TRUE)
   expect_equal(exp, got)
 
@@ -243,4 +243,17 @@ test_that("a carriage return does not split lines", {
   got <- unidiff("a\rb\n", "a\rc\n", create_head = FALSE)
   expect_equal(got, "@@ -1 +1 @@\n-a\rb\n+a\rc")
   expect_equal(merge3("a\rb\n", "a\rb\n", "a\rc\n"), "a\rc")
+})
+
+test_that("final newline of files is kept", {
+  old <- tempfile()
+  new <- tempfile()
+  writeBin(charToRaw("a\nb\n"), old)
+  writeBin(charToRaw("a\nb\nc\n"), new)
+  got <- unidiff(old, new, create_head = FALSE)
+  expect_equal(got, "@@ -1,2 +1,3 @@\n a\n b\n+c")
+
+  writeBin(charToRaw("a\nb"), new)
+  got <- unidiff(old, new, create_head = FALSE)
+  expect_equal(got, "@@ -1,2 +1,2 @@\n a\n-b\n+b\n\\ No newline at end of file")
 })

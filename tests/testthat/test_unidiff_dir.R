@@ -90,28 +90,25 @@ test_that("unidiff_dir() works", {
     c("===================================================================",
       "--- tests/testthat/dir1/subdir1/file1.txt", "+++ tests/testthat/dir2/subdir1/file1.txt",
       "@@ -1,2 +1,3 @@", " This is a unique content for file1.txt in subdir1.",
-      "-Lorem ipsum dolor sit amet, sollicitudin duis maecenas habitasse ultrices aenean tempus. Volutpat id, non natoque ad, commodo suscipit sed risus, facilisis mauris aliquam, a. Non leo leo, sapien non eu a quam. Nunc vivamus in, purus ultricies ac suspendisse at. Eu quisque fames sapien consequat et nisl nunc, viverra est mattis mattis posuere. Purus quisque auctor aenean sed risus mauris ante nisi. Ligula ac vitae lacinia. Magna aliquet et mi cubilia per. Hendrerit amet eu ullamcorper turpis ultrices aliquam.",
-      "\\ No newline at end of file", "+Lorem ipsum dolor sit amet, sollicitudin duis maecenas habitasse ultrices aenean tempus. Volutpat id, non natoque ad, commodo suscipit sed risus, facilisis mauris aliquam, a. Non leo leo, sapien non eu a quam. Nunc vivamus in, purus ultricies ac suspendisse at. Eu quisque fames sapien consequat et nisl nunc, viverra est mattis mattis posuere. Purus quisque auctor aenean sed risus mauris ante nisi. Ligula ac vitae lacinia. Magna aliquet et mi cubilia per. Hendrerit amet eu ullamcorper turpis ultrices aliquam.",
-      "+This content has been modified.", "\\ No newline at end of file",
+      " Lorem ipsum dolor sit amet, sollicitudin duis maecenas habitasse ultrices aenean tempus. Volutpat id, non natoque ad, commodo suscipit sed risus, facilisis mauris aliquam, a. Non leo leo, sapien non eu a quam. Nunc vivamus in, purus ultricies ac suspendisse at. Eu quisque fames sapien consequat et nisl nunc, viverra est mattis mattis posuere. Purus quisque auctor aenean sed risus mauris ante nisi. Ligula ac vitae lacinia. Magna aliquet et mi cubilia per. Hendrerit amet eu ullamcorper turpis ultrices aliquam.",
+      "+This content has been modified.",
       "===================================================================",
       "--- /dev/null", "+++ tests/testthat/dir2/subdir1/new_file1.txt",
-      "@@ -0,0 +1 @@", "+This is a new file.", "\\ No newline at end of file",
+      "@@ -0,0 +1 @@", "+This is a new file.",
       "===================================================================",
       "--- tests/testthat/dir1/subdir2/file2.txt", "+++ tests/testthat/dir2/subdir2/file2.txt",
       "@@ -1,2 +1,3 @@", " This is a unique content for file2.txt in subdir2.",
-      "-Lorem ipsum dolor sit amet, netus tincidunt ut aliquam porttitor purus ultricies. Nulla odio in sit porta venenatis. Dui odio sed non. Molestie ut, vitae facilisi varius eget nisi. Sed non elit in porttitor. Netus et ridiculus sed fermentum lacus felis. Fringilla lectus sodales porttitor. Tincidunt velit vel morbi lobortis quisque felis nulla sodales faucibus turpis, arcu viverra. Tortor vel cras sapien pellentesque rhoncus scelerisque vehicula. Odio sed sem, tempus vehicula porta lectus ut eu eleifend et. Vel nibh cras vitae. Imperdiet ac mollis eget faucibus, sed gravida? Donec inceptos, egestas sociis nisl sem.",
-      "\\ No newline at end of file", "+Lorem ipsum dolor sit amet, netus tincidunt ut aliquam porttitor purus ultricies. Nulla odio in sit porta venenatis. Dui odio sed non. Molestie ut, vitae facilisi varius eget nisi. Sed non elit in porttitor. Netus et ridiculus sed fermentum lacus felis. Fringilla lectus sodales porttitor. Tincidunt velit vel morbi lobortis quisque felis nulla sodales faucibus turpis, arcu viverra. Tortor vel cras sapien pellentesque rhoncus scelerisque vehicula. Odio sed sem, tempus vehicula porta lectus ut eu eleifend et. Vel nibh cras vitae. Imperdiet ac mollis eget faucibus, sed gravida? Donec inceptos, egestas sociis nisl sem.",
-      "+This content has been modified.", "\\ No newline at end of file",
+      " Lorem ipsum dolor sit amet, netus tincidunt ut aliquam porttitor purus ultricies. Nulla odio in sit porta venenatis. Dui odio sed non. Molestie ut, vitae facilisi varius eget nisi. Sed non elit in porttitor. Netus et ridiculus sed fermentum lacus felis. Fringilla lectus sodales porttitor. Tincidunt velit vel morbi lobortis quisque felis nulla sodales faucibus turpis, arcu viverra. Tortor vel cras sapien pellentesque rhoncus scelerisque vehicula. Odio sed sem, tempus vehicula porta lectus ut eu eleifend et. Vel nibh cras vitae. Imperdiet ac mollis eget faucibus, sed gravida? Donec inceptos, egestas sociis nisl sem.",
+      "+This content has been modified.",
       "===================================================================",
       "--- tests/testthat/dir1/subdir2/file3.txt", "+++ /dev/null",
       "@@ -1,2 +0,0 @@", "-This is a unique content for file3.txt in subdir2.",
-      "-Lorem ipsum dolor sit amet, ac orci suscipit, a, fermentum vehicula. Ac mus vulputate mattis sit sed bibendum, litora eu risus quam. Elit in scelerisque erat lorem fermentum diam. Platea cras venenatis finibus ac vehicula viverra dictumst in vulputate magna. Massa convallis sed sed hac ornare tincidunt mattis. Dictumst vel malesuada mi netus curae lacus a duis. Lectus massa mi justo blandit lacus montes sagittis. Mauris magna magna sed ante justo sit, imperdiet, sed scelerisque. Enim scelerisque sed in magna malesuada mauris proin. Duis potenti leo leo eget sapien. A torquent risus in rhoncus ipsum lectus accumsan nulla in.",
-      "\\ No newline at end of file", "===================================================================",
+      "-Lorem ipsum dolor sit amet, ac orci suscipit, a, fermentum vehicula. Ac mus vulputate mattis sit sed bibendum, litora eu risus quam. Elit in scelerisque erat lorem fermentum diam. Platea cras venenatis finibus ac vehicula viverra dictumst in vulputate magna. Massa convallis sed sed hac ornare tincidunt mattis. Dictumst vel malesuada mi netus curae lacus a duis. Lectus massa mi justo blandit lacus montes sagittis. Mauris magna magna sed ante justo sit, imperdiet, sed scelerisque. Enim scelerisque sed in magna malesuada mauris proin. Duis potenti leo leo eget sapien. A torquent risus in rhoncus ipsum lectus accumsan nulla in.", "===================================================================",
       "rename from tests/testthat/dir1/subdir2/file4.txt",
       "rename to tests/testthat/dir2/subdir2/renamed_file4.txt",
       "===================================================================",
       "--- /dev/null", "+++ tests/testthat/dir2/subdir2/new_file2.txt",
-      "@@ -0,0 +1 @@", "+This is a new file.", "\\ No newline at end of file"
+      "@@ -0,0 +1 @@", "+This is a new file."
     )
   )
   exp[[1]] <- vapply(exp[[1]], gsub, pattern = "tests/testthat", replacement = testthat::test_path(), FUN.VALUE = NA_character_, USE.NAMES = FALSE)
@@ -139,7 +136,7 @@ test_that("test dir", {
   writeLines("foo", fl1)
   writeLines("bar", fl2)
 
-  exp <- "===================================================================\n--- /dev/null\n+++ tests/testthat/dir2/bar.txt\n@@ -0,0 +1 @@\n+bar\n\\ No newline at end of file\n===================================================================\n--- tests/testthat/dir1/foo.txt\n+++ /dev/null\n@@ -1 +0,0 @@\n-foo\n\\ No newline at end of file"
+  exp <- "===================================================================\n--- /dev/null\n+++ tests/testthat/dir2/bar.txt\n@@ -0,0 +1 @@\n+bar\n===================================================================\n--- tests/testthat/dir1/foo.txt\n+++ /dev/null\n@@ -1 +0,0 @@\n-foo"
   exp <- gsub(exp, pattern = "tests/testthat", replacement = testthat::test_path())
   got <- unidiff_dir(dir1, dir2)
   expect_equal(exp, got)
