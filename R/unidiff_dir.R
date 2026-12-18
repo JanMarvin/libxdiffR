@@ -85,6 +85,9 @@ compare_directories <- function(old, new, pattern = NULL) {
 #' @export
 unidiff_dir <- function(old, new, pattern = NULL, create_head = TRUE, with_context = FALSE, context_length = 3, ignore_whitespace = NULL, algorithm = "minimal", indent_heuristic = FALSE, ignore = NULL) {
 
+  if (!dir.exists(old)) stop("directory does not exist: ", old)
+  if (!dir.exists(new)) stop("directory does not exist: ", new)
+
   comparison_result <- compare_directories(old, new, pattern = pattern)
 
   diffs <- vapply(seq_len(nrow(comparison_result)), function(x) {

@@ -160,3 +160,10 @@ test_that("directory names are not treated as regex", {
   got <- unidiff_dir(file.path(d, "old"), file.path(d, "new"), create_head = FALSE)
   expect_true(startsWith(got, "@@ -1 +1 @@\n-1\n"))
 })
+
+test_that("missing directories are an error", {
+  d <- tempfile()
+  dir.create(d)
+  expect_error(unidiff_dir(tempfile(), d), "directory does not exist")
+  expect_error(unidiff_dir(d, tempfile()), "directory does not exist")
+})
