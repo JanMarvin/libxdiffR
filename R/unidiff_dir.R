@@ -99,7 +99,7 @@ unidiff_dir <- function(old, new, pattern = NULL, create_head = TRUE, with_conte
     if (comparison_result[x, "status"] == "Renamed") {
       res <- sprintf("rename from %s\nrename to %s", old_file, new_file)
       if (create_head) {
-        res <- paste0("===================================================================\n", res)
+        res <- paste0(sprintf("diff --git %s %s\n", old_file, new_file), res)
       }
       return(res)
     }
@@ -117,18 +117,25 @@ unidiff_dir <- function(old, new, pattern = NULL, create_head = TRUE, with_conte
     )
 
     # empty files have no hunks, but their creation or deletion is a change
-    if (create_head && !nzchar(res) && is.na(old_file) != is.na(new_file)) {
-      res <- sprintf(
-        "===================================================================\n--- %s\n+++ %s",
-        if (is.na(old_file)) "/dev/null" else old_file,
-        if (is.na(new_file)) "/dev/null" else new_file
-      )
+    if (create_head && !nzchar(res) && is.na(old_file) && !is.na(new_file)) {
+      res <- sprintf("diff --git %s %s\nnew file mode 100644\n--- /dev/null\n+++ %s", new_file, new_file, new_file)
+    }
+    if (create_head && !nzchar(res) && !is.na(old_file) && is.na(new_file)) {
+      res <- sprintf("diff --git %s %s\ndeleted file mode 100644\n--- %s\n+++ /dev/null", old_file, old_file, old_file)
+    }
+    if (create_head && startsWith(res, "Binary files ")) {
+      paths <- c(old_file, new_file)
+      paths[is.na(paths)] <- paths[!is.na(paths)]
+      res <- paste0(sprintf("diff --git %s %s\n", paths[1], paths[2]), res)
     }
 
     res
   }, NA_character_)
 
-  diff_dir <- paste0(diffs[nzchar(diffs)], collapse = "\n")
+  diffs <- diffs[nzchar(diffs)]
+  # parsers such as diff2html attach a following "---" header to an entry without hunks
+  no_hunks <- startsWith(diffs, "diff --git ")
+  diff_dir <- paste0(c(diffs[!no_hunks], diffs[no_hunks]), collapse = "\n")
 
   diff_dir
 }

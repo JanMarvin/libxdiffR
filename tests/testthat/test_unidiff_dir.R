@@ -104,11 +104,12 @@ test_that("unidiff_dir() works", {
       "--- tests/testthat/dir1/subdir2/file3.txt", "+++ /dev/null",
       "@@ -1,2 +0,0 @@", "-This is a unique content for file3.txt in subdir2.",
       "-Lorem ipsum dolor sit amet, ac orci suscipit, a, fermentum vehicula. Ac mus vulputate mattis sit sed bibendum, litora eu risus quam. Elit in scelerisque erat lorem fermentum diam. Platea cras venenatis finibus ac vehicula viverra dictumst in vulputate magna. Massa convallis sed sed hac ornare tincidunt mattis. Dictumst vel malesuada mi netus curae lacus a duis. Lectus massa mi justo blandit lacus montes sagittis. Mauris magna magna sed ante justo sit, imperdiet, sed scelerisque. Enim scelerisque sed in magna malesuada mauris proin. Duis potenti leo leo eget sapien. A torquent risus in rhoncus ipsum lectus accumsan nulla in.", "===================================================================",
-      "rename from tests/testthat/dir1/subdir2/file4.txt",
-      "rename to tests/testthat/dir2/subdir2/renamed_file4.txt",
-      "===================================================================",
+
       "--- /dev/null", "+++ tests/testthat/dir2/subdir2/new_file2.txt",
-      "@@ -0,0 +1 @@", "+This is a new file."
+      "@@ -0,0 +1 @@", "+This is a new file.",
+      "diff --git tests/testthat/dir1/subdir2/file4.txt tests/testthat/dir2/subdir2/renamed_file4.txt",
+      "rename from tests/testthat/dir1/subdir2/file4.txt",
+      "rename to tests/testthat/dir2/subdir2/renamed_file4.txt"
     )
   )
   exp[[1]] <- vapply(exp[[1]], gsub, pattern = "tests/testthat", replacement = testthat::test_path(), FUN.VALUE = NA_character_, USE.NAMES = FALSE)
@@ -173,14 +174,13 @@ test_that("empty files are reported and empty diffs are dropped", {
   writeBin(charToRaw("x\n"), file.path(new, "a"))
   expect_equal(unidiff_dir(old, new), "")
 
-  head <- "==================================================================="
   file.create(file.path(new, "created"))
-  exp <- paste(head, "--- /dev/null", paste("+++", file.path(new, "created")), sep = "\n")
+  exp <- paste(paste("diff --git", file.path(new, "created"), file.path(new, "created")), "new file mode 100644", "--- /dev/null", paste("+++", file.path(new, "created")), sep = "\n")
   expect_equal(unidiff_dir(old, new), exp)
 
   unlink(file.path(new, "created"))
   file.create(file.path(old, "deleted"))
-  exp <- paste(head, paste("---", file.path(old, "deleted")), "+++ /dev/null", sep = "\n")
+  exp <- paste(paste("diff --git", file.path(old, "deleted"), file.path(old, "deleted")), "deleted file mode 100644", paste("---", file.path(old, "deleted")), "+++ /dev/null", sep = "\n")
   expect_equal(unidiff_dir(old, new), exp)
 })
 
