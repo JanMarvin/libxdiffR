@@ -104,7 +104,10 @@ merge3 <- function(base, merge1, merge2, level = "minimal", favor = NULL, style 
   merge_file(base, merge1, merge2, tmp, level, favor, style)
 
   bytes <- readBin(tmp, what = "raw", n = file.size(tmp))
-  if (length(bytes) && bytes[length(bytes)] == as.raw(10L)) bytes <- bytes[-length(bytes)]
+  if (length(bytes) && bytes[length(bytes)] == as.raw(10L)) {
+    bytes <- bytes[-length(bytes)]
+    if (length(bytes) && bytes[length(bytes)] == as.raw(13L)) bytes <- bytes[-length(bytes)]
+  }
   body <- rawToChar(bytes)
   Encoding(body) <- "UTF-8"
 

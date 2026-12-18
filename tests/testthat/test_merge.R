@@ -55,3 +55,8 @@ test_that("merge 3", {
   expect_equal(exp, got)
 
 })
+
+test_that("a carriage return before the final newline is removed", {
+  expect_equal(merge3("a\r\nb\r\n", "a\r\nB\r\n", "a\r\nb\r\n"), "a\r\nB")
+  expect_equal(merge3("a\nb\n", "a\nB\n", "a\nb\n"), "a\nB")
+})
