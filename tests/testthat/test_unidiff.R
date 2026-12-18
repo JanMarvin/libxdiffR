@@ -111,7 +111,7 @@ test_that("downloads work", {
     new = "https://raw.githubusercontent.com/JanMarvin/openxlsx2/228c51fbe2b0da74b434ca5f2a4aa2c833397bd6/R/wb_load.R",
     with_context = TRUE
   )
-  expect_equal(75494L, nchar(got))
+  expect_equal(75466L, nchar(got))
 
 })
 

@@ -51,22 +51,10 @@ merge3 <- function(base, merge1, merge2, level = "minimal", favor = NULL, style 
   merge1 <- force(merge1)
   merge2 <- force(merge2)
 
-  base_name <- ifelse(is.null(names(base)), "base", names(base))
-  if (is.null(names(base)) && isTRUE(tryCatch(suppressWarnings(file.exists(base)), error = function(e) FALSE))) {
-    base_name <- base
-  }
   base <- read_input(base, strip_newline = TRUE)
 
-  merge1_name <- ifelse(is.null(names(merge1)), "merge1", names(merge1))
-  if (is.null(names(merge1)) && isTRUE(tryCatch(suppressWarnings(file.exists(merge1)), error = function(e) FALSE))) {
-    merge1_name <- merge1
-  }
   merge1 <- read_input(merge1, strip_newline = TRUE)
 
-  merge2_name <- ifelse(is.null(names(merge2)), "merge2", names(merge2))
-  if (is.null(names(merge2)) && isTRUE(tryCatch(suppressWarnings(file.exists(merge2)), error = function(e) FALSE))) {
-    merge2_name <- merge2
-  }
   merge2 <- read_input(merge2, strip_newline = TRUE)
 
   if (is.raw(base) || is.raw(merge1) || is.raw(merge2)) {

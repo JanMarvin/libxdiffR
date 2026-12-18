@@ -34,17 +34,21 @@ for (cm in commits) {
     new <- blob(cm, d$new[i])
     ours <- tryCatch(unidiff(old, new, create_head = FALSE, algorithm = "minimal"), error = function(e) paste("ERROR", conditionMessage(e)))
     want <- hunks(d$patch[i])
-    got <- if (nzchar(ours)) strsplit(strip_func_all <- ours, "\n", fixed = TRUE)[[1]] else character()
+    got <- if (nzchar(ours)) strsplit(ours, "\n", fixed = TRUE)[[1]] else character()
     got[startsWith(got, "@@")] <- strip_func(got[startsWith(got, "@@")])
     ok <- identical(got, want)
 
     # independent of libgit2: does the patch tool reproduce the new file from ours?
-    work <- tempfile(); dir.create(work)
-    file.copy(old, file.path(work, "f")); writeLines(c("--- f", "+++ f", got), file.path(work, "p"), useBytes = TRUE)
+    work <- tempfile()
+    dir.create(work)
+    file.copy(old, file.path(work, "f"))
+    writeLines(c("--- f", "+++ f", got), file.path(work, "p"), useBytes = TRUE)
     apply_ok <- if (length(got)) {
       st <- system2("patch", c("-s", "-d", work, "-i", "p", "f"), stdout = FALSE, stderr = FALSE)
       st == 0 && identical(unname(tools::md5sum(file.path(work, "f"))), unname(tools::md5sum(new)))
-    } else identical(unname(tools::md5sum(old)), unname(tools::md5sum(new)))
+    } else {
+      identical(unname(tools::md5sum(old)), unname(tools::md5sum(new)))
+    }
     res[nrow(res) + 1, ] <- list(substr(cm, 1, 7), d$new[i], ok, apply_ok)
     if (!ok && sum(!res$ok) <= 5) {
       cat("\nMISMATCH", substr(cm, 1, 7), d$new[i], "\n")
