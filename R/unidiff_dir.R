@@ -91,9 +91,11 @@ unidiff_dir <- function(old, new, pattern = NULL, create_head = TRUE, with_conte
   comparison_result <- compare_directories(old, new, pattern = pattern)
 
   diffs <- vapply(seq_len(nrow(comparison_result)), function(x) {
-    unidiff(
-      old = comparison_result[x, "file_path_dir1"],
-      new = comparison_result[x, "file_path_dir2"],
+    old_file <- comparison_result[x, "file_path_dir1"]
+    new_file <- comparison_result[x, "file_path_dir2"]
+    res <- unidiff(
+      old = old_file,
+      new = new_file,
       create_head = create_head,
       with_context = with_context,
       context_length = context_length,
@@ -102,9 +104,20 @@ unidiff_dir <- function(old, new, pattern = NULL, create_head = TRUE, with_conte
       indent_heuristic = indent_heuristic,
       ignore = ignore
     )
+
+    # empty files have no hunks, but their creation or deletion is a change
+    if (create_head && !nzchar(res) && is.na(old_file) != is.na(new_file)) {
+      res <- sprintf(
+        "===================================================================\n--- %s\n+++ %s",
+        if (is.na(old_file)) "/dev/null" else old_file,
+        if (is.na(new_file)) "/dev/null" else new_file
+      )
+    }
+
+    res
   }, NA_character_)
 
-  diff_dir <- paste0(diffs, collapse = "\n")
+  diff_dir <- paste0(diffs[nzchar(diffs)], collapse = "\n")
 
   diff_dir
 }

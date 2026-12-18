@@ -167,3 +167,23 @@ test_that("missing directories are an error", {
   expect_error(unidiff_dir(tempfile(), d), "directory does not exist")
   expect_error(unidiff_dir(d, tempfile()), "directory does not exist")
 })
+
+test_that("empty files are reported and empty diffs are dropped", {
+  old <- tempfile()
+  new <- tempfile()
+  dir.create(old)
+  dir.create(new)
+  writeBin(charToRaw("x\r\n"), file.path(old, "a"))
+  writeBin(charToRaw("x\n"), file.path(new, "a"))
+  expect_equal(unidiff_dir(old, new), "")
+
+  head <- "==================================================================="
+  file.create(file.path(new, "created"))
+  exp <- paste(head, "--- /dev/null", paste("+++", file.path(new, "created")), sep = "\n")
+  expect_equal(unidiff_dir(old, new), exp)
+
+  unlink(file.path(new, "created"))
+  file.create(file.path(old, "deleted"))
+  exp <- paste(head, paste("---", file.path(old, "deleted")), "+++ /dev/null", sep = "\n")
+  expect_equal(unidiff_dir(old, new), exp)
+})
