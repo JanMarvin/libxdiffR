@@ -218,3 +218,29 @@ test_that("empty files are not paired as renames", {
   expect_true(grepl(file.path(old, "x"), got, fixed = TRUE))
   expect_true(grepl(file.path(new, "y"), got, fixed = TRUE))
 })
+
+test_that("pattern matches the relative path", {
+  d1 <- tempfile()
+  d2 <- tempfile()
+  for (d in c(d1, d2)) {
+    dir.create(file.path(d, "R"), recursive = TRUE)
+    dir.create(file.path(d, "tests"))
+  }
+  on.exit(unlink(c(d1, d2), recursive = TRUE))
+  writeLines("a", file.path(d1, "R", "a.R"))
+  writeLines("b", file.path(d2, "R", "a.R"))
+  writeLines("a", file.path(d1, "R", "n.txt"))
+  writeLines("b", file.path(d2, "R", "n.txt"))
+  writeLines("a", file.path(d1, "tests", "t.R"))
+  writeLines("b", file.path(d2, "tests", "t.R"))
+
+  got <- unidiff_dir(d1, d2, pattern = "^R/.*\\.R$")
+  expect_match(got, "R/a.R", fixed = TRUE)
+  expect_false(grepl("n.txt", got, fixed = TRUE))
+  expect_false(grepl("t.R", got, fixed = TRUE))
+
+  got <- unidiff_dir(d1, d2, pattern = "\\.R$")
+  expect_match(got, "R/a.R", fixed = TRUE)
+  expect_match(got, "tests/t.R", fixed = TRUE)
+  expect_false(grepl("n.txt", got, fixed = TRUE))
+})

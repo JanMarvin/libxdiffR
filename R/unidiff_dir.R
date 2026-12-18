@@ -5,7 +5,8 @@
 #' @noRd
 generate_md5_df <- function(directory, pattern = NULL) {
   # Get a list of all files in the directory and its subdirectories
-  rel <- dir(directory, recursive = TRUE, pattern = pattern)
+  rel <- dir(directory, recursive = TRUE)
+  if (!is.null(pattern)) rel <- rel[grepl(pattern, rel)]
   files <- file.path(directory, rel)
 
   # Create a data frame with file names and their MD5 hashes
@@ -80,11 +81,27 @@ compare_directories <- function(old, new, pattern = NULL) {
 #'
 #' @param old The directory path of the first directory to compare.
 #' @param new The directory path of the second directory to compare.
-#' @param pattern An optional regular expression. Only file names matching the pattern will be included in the comparison. Default is `NULL`, meaning all files are compared.
+#' @param pattern An optional regular expression. Only files whose path relative to `old` and `new` (e.g. `"R/a.R"`) matches the pattern are included in the comparison. Default is `NULL`, meaning all files are compared. Note that this is a regular expression, not a glob: use `"\\.R$"` for files ending in `.R`, not `"*.R"`, and `"^R/.*\\.R$"` for such files in the `R/` folder only.
 #' @inheritParams base::list.files
 #' @inheritParams unidiff
 #'
 #' @return A character string containing the unified diffs for all differing files between the two directories.
+#' @examples
+#' old <- file.path(tempdir(), "old")
+#' new <- file.path(tempdir(), "new")
+#' for (dir in c(old, new)) dir.create(file.path(dir, "R"), recursive = TRUE)
+#' writeLines("a <- 1", file.path(old, "R", "a.R"))
+#' writeLines("a <- 2", file.path(new, "R", "a.R"))
+#' writeLines("old text", file.path(old, "R", "notes.txt"))
+#' writeLines("new text", file.path(new, "R", "notes.txt"))
+#'
+#' # only files ending in .R in the R/ folder, compared from the top folder
+#' cat(unidiff_dir(old, new, pattern = "^R/.*\\.R$"))
+#'
+#' # the same, by comparing the R/ folders directly
+#' cat(unidiff_dir(file.path(old, "R"), file.path(new, "R"), pattern = "\\.R$"))
+#'
+#' unlink(c(old, new), recursive = TRUE)
 #' @export
 unidiff_dir <- function(old, new, pattern = NULL, create_head = TRUE, with_context = FALSE, context_length = 3, ignore_whitespace = NULL, algorithm = "minimal", indent_heuristic = FALSE, ignore = NULL) {
 

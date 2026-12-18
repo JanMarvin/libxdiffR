@@ -22,7 +22,7 @@ unidiff_dir(
 
 \item{new}{The directory path of the second directory to compare.}
 
-\item{pattern}{An optional regular expression. Only file names matching the pattern will be included in the comparison. Default is \code{NULL}, meaning all files are compared.}
+\item{pattern}{An optional regular expression. Only files whose path relative to \code{old} and \code{new} (e.g. \code{"R/a.R"}) matches the pattern are included in the comparison. Default is \code{NULL}, meaning all files are compared. Note that this is a regular expression, not a glob: use \code{"\\\\.R$"} for files ending in \code{.R}, not \code{"*.R"}, and \code{"^R/.*\\\\.R$"} for such files in the \verb{R/} folder only.}
 
 \item{create_head}{A logical flag (default \code{TRUE}) indicating whether to include a header in the diff output. The header contains the filenames or identifiers of the files being compared.}
 
@@ -32,7 +32,7 @@ unidiff_dir(
 
 \item{ignore_whitespace}{A character vector indicating how whitespace differences should be treated. Options include \code{"all"}, \code{"change"}, \code{"at_eol"}, \code{"cr_at_eol"}, and \code{"blank_lines"}, allowing for fine-grained control over which whitespace differences to ignore.}
 
-\item{algorithm}{A string specifying the diff algorithm to use. Options are \code{"minimal"}, \code{"patience"}, and \code{"histogram"}, with \code{"minimal"} being the default. Each algorithm has different characteristics suited to various types of text comparisons.}
+\item{algorithm}{A string specifying the diff algorithm to use. Options are \code{"minimal"}, \code{"myers"}, \code{"patience"}, and \code{"histogram"}, with \code{"minimal"} being the default. \code{"myers"} is an alias for \code{"minimal"}. Each algorithm has different characteristics suited to various types of text comparisons.}
 
 \item{indent_heuristic}{A logical flag (default \code{FALSE}) that, when enabled, applies an additional heuristic to better handle indented lines, improving the accuracy of the diff in some cases.}
 
@@ -43,4 +43,21 @@ A character string containing the unified diffs for all differing files between 
 }
 \description{
 The \code{unidiff_dir()} function compares files between two directories and generates unified diffs for each differing file. This function is useful for identifying and displaying differences between two directory structures, such as when comparing different versions of a codebase.
+}
+\examples{
+old <- file.path(tempdir(), "old")
+new <- file.path(tempdir(), "new")
+for (dir in c(old, new)) dir.create(file.path(dir, "R"), recursive = TRUE)
+writeLines("a <- 1", file.path(old, "R", "a.R"))
+writeLines("a <- 2", file.path(new, "R", "a.R"))
+writeLines("old text", file.path(old, "R", "notes.txt"))
+writeLines("new text", file.path(new, "R", "notes.txt"))
+
+# only files ending in .R in the R/ folder, compared from the top folder
+cat(unidiff_dir(old, new, pattern = "^R/.*\\\\.R$"))
+
+# the same, by comparing the R/ folders directly
+cat(unidiff_dir(file.path(old, "R"), file.path(new, "R"), pattern = "\\\\.R$"))
+
+unlink(c(old, new), recursive = TRUE)
 }
